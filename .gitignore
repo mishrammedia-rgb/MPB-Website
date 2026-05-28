@@ -11,3 +11,6 @@ Desktop.ini
 
 # Logs
 *.log
+
+# Supabase CLI local artifacts
+supabase/.temp/

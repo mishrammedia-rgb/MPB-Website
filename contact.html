@@ -126,9 +126,13 @@
   </div>
   <form class="form reveal" data-enquiry>
     <div class="row">
-      <input type="text" name="name" placeholder="Your Name" required>
-      <input type="tel" name="phone" placeholder="Phone Number" required>
-      <input type="email" name="email" placeholder="Email Address">
+      <input type="text" name="company" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0" placeholder="Company">
+      <input type="text" name="name" placeholder="Your Name" autocomplete="name" maxlength="100" required>
+      <div class="tel-field">
+        <span class="tel-prefix">+91</span>
+        <input type="tel" name="phone" placeholder="10-digit mobile number" inputmode="numeric" maxlength="10" autocomplete="tel-national" required>
+      </div>
+      <input type="email" name="email" placeholder="Email Address" autocomplete="email" maxlength="200">
       <select name="course">
         <option value="">Select Course</option>
         <option>BMLT</option>
@@ -149,7 +153,7 @@
 <section class="map-section"><div class="container">
   <div class="map-wrap reveal">
     <iframe
-      src="https://maps.google.com/maps?q=Pilot%20Baba%20Ashram%20Jeolikote%20Nainital%20Uttarakhand&z=14&output=embed"
+      src="https://www.google.com/maps?q=9F5H%2BXV%20Jeolikote%2C%20Uttarakhand%2C%20India&z=16&hl=en&output=embed"
       loading="lazy"
       referrerpolicy="no-referrer-when-downgrade"
       title="MPB College location on Google Maps"
@@ -157,7 +161,7 @@
     <div class="map-overlay">
       <h4>Visit our campus</h4>
       <p>Talla Gethiya, near Pilot Baba Ashram, Jeolikote, Nainital, Uttarakhand 263127</p>
-      <a href="https://www.google.com/maps/dir/?api=1&destination=Pilot+Baba+Ashram+Jeolikote+Nainital+Uttarakhand" target="_blank" rel="noopener noreferrer">Get Directions →</a>
+      <a href="https://www.google.com/maps/dir/?api=1&destination=9F5H%2BXV+Jeolikote+Uttarakhand+India" target="_blank" rel="noopener noreferrer">Get Directions →</a>
     </div>
   </div>
 </div></section>

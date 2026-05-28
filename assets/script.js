@@ -154,19 +154,30 @@ if (tSlider) {
   start();
 }
 
-/* ---------- enquiry forms → email and/or Google Sheet ----------
-   Paste ONE endpoint URL below. Three options (see SETUP-FORM.md):
+/* ---------- enquiry forms → Supabase (store + email alert) ----------
+   Submissions POST to the Supabase Edge Function "submit-enquiry", which
+   stores the row in the `enquiries` table and emails an alert via Resend.
+   See supabase/enquiries.sql and supabase/functions/submit-enquiry/index.ts.
 
-   Option A — Apps Script (Sheet + email):
-     "https://script.google.com/macros/s/AKfycb.../exec"
-   Option B — FormSubmit (email only, no signup):
-     "https://formsubmit.co/ajax/your-email@example.com"
-   Option C — Formspree (email + dashboard, free 50/mo):
-     "https://formspree.io/f/xxxxxxxx"
+   Paste your function URL below. It looks like:
+     https://YOUR-PROJECT-REF.functions.supabase.co/submit-enquiry
+   (Supabase Dashboard → Edge Functions → submit-enquiry → copy the URL.)
 
    While this is empty the form still works for visitors — they get the
-   "thank you" message — but the data isn't sent anywhere. */
-const FORM_ENDPOINT = "";
+   "thank you" message — but nothing is stored or emailed. */
+const SUPABASE_FN_URL = "https://uigcbkwbcrrtrhgoqsam.supabase.co/functions/v1/submit-enquiry";
+
+// Indian mobile: exactly 10 digits, starting 6-9. Email: basic shape check.
+const PHONE_RE = /^[6-9]\d{9}$/;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+// Restrict phone fields to digits only, capped at 10.
+document.querySelectorAll('form[data-enquiry] input[name="phone"]').forEach(el => {
+  el.addEventListener('input', () => {
+    const cleaned = el.value.replace(/\D/g, '').slice(0, 10);
+    if (cleaned !== el.value) el.value = cleaned;
+  });
+});
 
 document.querySelectorAll('form[data-enquiry]').forEach(form => {
   form.addEventListener('submit', async (e) => {
@@ -175,31 +186,41 @@ document.querySelectorAll('form[data-enquiry]').forEach(form => {
     const btn = form.querySelector('button[type="submit"]');
     const originalBtnHTML = btn ? btn.innerHTML : '';
 
-    // collect all named fields
+    const fail = (msg, field) => {
+      if (note) { note.textContent = msg; note.style.color = '#c0392b'; }
+      if (field) field.focus();
+    };
+
+    // collect all named fields (includes the hidden "company" honeypot)
     const data = {};
-    form.querySelectorAll('[name]').forEach(el => { data[el.name] = el.value || ''; });
+    form.querySelectorAll('[name]').forEach(el => { data[el.name] = (el.value || '').trim(); });
     data.source = location.pathname.split('/').pop() || 'index.html';
     data.timestamp = new Date().toISOString();
+
+    // validate phone (10 digits, 6-9) and email (if provided), then add +91
+    const phoneEl = form.querySelector('input[name="phone"]');
+    const phoneDigits = (data.phone || '').replace(/\D/g, '');
+    if (!PHONE_RE.test(phoneDigits)) {
+      return fail('Please enter a valid 10-digit mobile number.', phoneEl);
+    }
+    data.phone = '+91' + phoneDigits;
+
+    const emailEl = form.querySelector('input[name="email"]');
+    if (data.email && !EMAIL_RE.test(data.email)) {
+      return fail('Please enter a valid email address.', emailEl);
+    }
 
     if (note) { note.textContent = 'Submitting...'; note.style.color = ''; }
     if (btn) { btn.disabled = true; btn.style.opacity = '.75'; }
 
     try {
-      if (FORM_ENDPOINT && FORM_ENDPOINT.startsWith('http')) {
-        // Apps Script doesn't return CORS headers; FormSubmit & Formspree do.
-        // Pick the right mode + content-type for each.
-        const isAppsScript = FORM_ENDPOINT.includes('script.google.com');
-        const opts = isAppsScript ? {
+      if (SUPABASE_FN_URL && SUPABASE_FN_URL.startsWith('http')) {
+        const res = await fetch(SUPABASE_FN_URL, {
           method: 'POST',
-          mode: 'no-cors',                              // can't read response but request goes through
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(data)
-        } : {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-          body: JSON.stringify(data)
-        };
-        await fetch(FORM_ENDPOINT, opts);
+        });
+        if (!res.ok) throw new Error('Bad response: ' + res.status);
       }
       if (note) note.textContent = 'Thank you! Our team will contact you shortly on the number you provided.';
       form.reset();

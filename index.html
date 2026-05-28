@@ -442,10 +442,23 @@
   </div>
   <form class="form reveal" data-enquiry>
     <div class="row">
-      <input type="text" name="name" placeholder="Your Name" required>
-      <input type="tel" name="phone" placeholder="Phone Number" required>
-      <input type="email" name="email" placeholder="Email Address">
-      <textarea name="message" placeholder="Tell us about your interest..."></textarea>
+      <input type="text" name="company" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0" placeholder="Company">
+      <input type="text" name="name" placeholder="Your Name" autocomplete="name" maxlength="100" required>
+      <div class="tel-field">
+        <span class="tel-prefix">+91</span>
+        <input type="tel" name="phone" placeholder="10-digit mobile number" inputmode="numeric" maxlength="10" autocomplete="tel-national" required>
+      </div>
+      <input type="email" name="email" placeholder="Email Address" autocomplete="email" maxlength="200">
+      <select name="course">
+        <option value="">Select Course</option>
+        <option>BMLT</option>
+        <option>BMRIT</option>
+        <option>BOTT</option>
+        <option>BPT</option>
+        <option>GNM</option>
+        <option>Bsc. Nursing</option>
+      </select>
+      <textarea name="message" placeholder="Tell us about your interest..." maxlength="2000"></textarea>
       <button type="submit" class="btn">Submit Enquiry <span class="arrow">→</span></button>
       <p class="form-note"></p>
     </div>
