@@ -1,0 +1,84 @@
+# MPB College — Apache config for cPanel / shared hosting
+# Works on Hioxindia, Hostinger, GoDaddy, Bluehost, Namecheap, etc.
+
+# ===== Default index file =====
+DirectoryIndex index.html
+
+# ===== Friendly URLs: /about works the same as /about.html =====
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Redirect www → non-www (uncomment whichever you prefer)
+  # If you want www.mpbimer.in to be your canonical domain instead, swap these two blocks.
+  RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+  RewriteRule ^(.*)$ https://%1/$1 [R=301,L]
+
+  # Force HTTPS (only un-comment this line AFTER you've installed an SSL cert in cPanel,
+  # otherwise the site will become unreachable)
+  # RewriteCond %{HTTPS} off
+  # RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+
+  # If the request maps to a real file or directory, serve it (don't rewrite)
+  RewriteCond %{REQUEST_FILENAME} -f [OR]
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^ - [L]
+
+  # Otherwise, if path.html exists, serve it (so /about → /about.html)
+  RewriteCond %{REQUEST_FILENAME}.html -f
+  RewriteRule ^(.+?)/?$ $1.html [L]
+
+  # Drop trailing .html from URL (cosmetic): redirect /about.html → /about
+  RewriteCond %{THE_REQUEST} \s/+(.+?)\.html[\s?] [NC]
+  RewriteRule ^ /%1 [R=301,L]
+</IfModule>
+
+# ===== Custom error pages =====
+ErrorDocument 404 /index.html
+
+# ===== Caching: long for assets, short for HTML =====
+<IfModule mod_expires.c>
+  ExpiresActive On
+
+  # Images and fonts — 1 year (they're versioned by filename anyway)
+  ExpiresByType image/jpeg "access plus 1 year"
+  ExpiresByType image/png "access plus 1 year"
+  ExpiresByType image/webp "access plus 1 year"
+  ExpiresByType image/svg+xml "access plus 1 year"
+  ExpiresByType image/x-icon "access plus 1 year"
+  ExpiresByType font/woff "access plus 1 year"
+  ExpiresByType font/woff2 "access plus 1 year"
+
+  # CSS / JS — 1 week (we may push fixes occasionally)
+  ExpiresByType text/css "access plus 1 week"
+  ExpiresByType application/javascript "access plus 1 week"
+  ExpiresByType text/javascript "access plus 1 week"
+
+  # HTML — 1 hour (so updates appear quickly)
+  ExpiresByType text/html "access plus 1 hour"
+</IfModule>
+
+# ===== gzip compression =====
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/javascript application/javascript text/xml application/xml image/svg+xml application/json
+</IfModule>
+
+# ===== Security headers =====
+<IfModule mod_headers.c>
+  Header set X-Content-Type-Options "nosniff"
+  Header set Referrer-Policy "strict-origin-when-cross-origin"
+  Header set X-Frame-Options "SAMEORIGIN"
+</IfModule>
+
+# ===== MIME types for safety =====
+AddType image/webp .webp
+AddType application/manifest+json .webmanifest
+AddType image/svg+xml .svg
+
+# ===== Block access to dotfiles (.git, .env, etc.) =====
+<FilesMatch "^\.">
+  Require all denied
+</FilesMatch>
+# but allow .well-known (used by Let's Encrypt SSL)
+<IfModule mod_rewrite.c>
+  RewriteRule ^\.well-known/ - [L]
+</IfModule>
